@@ -1,0 +1,152 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Pulse | Enterprise Edition</title>
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+</head>
+<body>
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <div class="nav-inner">
+            <div class="nav-brand" onclick="showSection('home')">
+                <span class="brand-icon">EP</span>
+                <span class="brand-text">EXECUTIVE PULSE</span>
+            </div>
+            <div class="nav-links">
+                <a class="nav-link active" id="nav-home" onclick="showSection('home')">🏠 Home</a>
+                <a class="nav-link" id="nav-play" onclick="showSection('play')">🎯 Play</a>
+                <a class="nav-link" id="nav-results" onclick="showSection('results')">
+                    📊 Results
+                    <span id="nav-results-badge" class="nav-badge">LOCKED</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- HOME: Seat Selection -->
+        <section id="home" class="active">
+            <div class="home-header">
+                <h1>SELECT YOUR EXECUTIVE SEAT</h1>
+                <p class="subtitle">Each person picks a unique seat. Once your session is complete, the seat locks permanently.</p>
+                <div class="seat-counter">
+                    <span id="filled-count">0</span>/<span id="total-count">10</span> SEATS FILLED
+                </div>
+            </div>
+            <div id="slot-grid" class="slot-grid"></div>
+            
+            <div style="text-align:center; margin-top: 4rem;">
+                <button class="btn-reset" onclick="resetEverything()">🔄 RESTART EVERYTHING</button>
+            </div>
+        </section>
+
+        <!-- PLAY: Survey -->
+        <section id="play">
+            <div class="play-inner">
+                <!-- Page 1: Questions -->
+                <div id="play-page-1" class="play-page active">
+                    <div class="page-header">
+                        <span class="label-enterprise">STEP 1 OF 2 — WEIGHTED PULSE</span>
+                        <h2>INTERNAL SENTIMENT ANALYSIS</h2>
+                        <p class="instr">Select one or more associates per question. First choice = higher weight.</p>
+                    </div>
+                    <div class="question-stack">
+                        <div class="q-block"><h3>1. Who you like least in the office? 🌶️</h3><div id="pills-q1" class="pill-container"></div></div>
+                        <div class="q-block"><h3>2. Whom you trust most in the office? 🤝</h3><div id="pills-q2" class="pill-container"></div></div>
+                        <div class="q-block"><h3>3. Who does most dramatic behavior? 🎭</h3><div id="pills-q3" class="pill-container"></div></div>
+                        <div class="q-block"><h3>4. Who is most mysterious? 🕵️</h3><div id="pills-q4" class="pill-container"></div></div>
+                        <div class="q-block"><h3>5. Who has big heart in the office? ❤️</h3><div id="pills-q5" class="pill-container"></div></div>
+                    </div>
+                    <button class="btn-enterprise" id="btn-next-page" style="display:none; margin-top: 3rem;" onclick="goToPage2()">PROCEED TO EVALUATION ➔</button>
+                </div>
+
+                <!-- Page 2: Roast + Wildcard -->
+                <div id="play-page-2" class="play-page">
+                    <div class="page-header">
+                        <span class="label-enterprise">STEP 2 OF 2 — EXECUTIVE EVALUATION</span>
+                        <h2>FINAL ASSESSMENT</h2>
+                    </div>
+                    <div class="eval-card">
+                        <h3 style="color: var(--accent-secondary);">ASSIGNED SUBJECT 💀</h3>
+                        <p class="instr">The system has randomly assigned a target for your honest assessment.</p>
+                        <div class="target-reveal-box">
+                            <div id="assignedTarget" class="reveal-inner">...Syncing...</div>
+                        </div>
+                        <div class="input-stack">
+                            <label class="field-label good">[STRENGTHS]</label>
+                            <textarea id="goodMsg" rows="2" placeholder="Highlight their professional strengths..."></textarea>
+                            <label class="field-label bad" style="margin-top:1.5rem;">[GROWTH OPPORTUNITIES]</label>
+                            <textarea id="roastMsg" rows="3" placeholder="Honest friction points..."></textarea>
+                        </div>
+                    </div>
+                    <div class="eval-card" style="margin-top: 2rem;">
+                        <h3 style="color: var(--accent-success);">WILDCARD TRANSMISSION 🃏</h3>
+                        <p class="instr">You may address any associate directly — your identity remains secret.</p>
+                        <div class="input-stack">
+                            <label class="field-label">Select Associate</label>
+                            <select id="wildcardTarget"></select>
+                            <label class="field-label" style="margin-top:1.5rem;">Your Message</label>
+                            <textarea id="wildcardMsg" rows="4" placeholder="Your final confidential report..."></textarea>
+                        </div>
+                    </div>
+                    <button class="btn-enterprise btn-success" style="margin-top: 3rem;" onclick="submitFinalSession()">FINALIZE & LOCK SEAT 🔥</button>
+                </div>
+
+                <!-- Page 3: Key Reveal (shown after submission) -->
+                <div id="play-page-3" class="play-page">
+                    <div style="text-align: center; padding: 5rem 2rem;">
+                        <div style="font-size: 5rem; margin-bottom: 2rem;">🔑</div>
+                        <h2>YOUR SECRET KEY</h2>
+                        <p class="instr" style="margin-bottom: 2rem;">Write this down or remember it. ALL keys from ALL participants<br>must be combined to unlock the results.</p>
+                        <div class="key-reveal-box">
+                            <span id="myUnlockKey">--</span>
+                        </div>
+                        <p style="color: var(--accent-secondary); font-weight: 700; margin-top: 2rem; font-size: 0.85rem;">
+                            ⚠️ DO NOT SHARE THIS KEY ALONE. Gather all participants to combine keys together.
+                        </p>
+                        <button class="btn-enterprise" style="margin-top: 3rem; max-width: 400px;" onclick="showSection('home')">RETURN TO HOME</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RESULTS: Collective Key Gate + Dashboard -->
+        <section id="results">
+            <!-- Key Entry Gate -->
+            <div id="results-gate">
+                <div style="text-align: center; padding: 3rem 0;">
+                    <div style="font-size: 5rem; margin-bottom: 2rem;">🔐</div>
+                    <h2>COLLECTIVE KEY REQUIRED</h2>
+                    <p class="instr" style="margin-bottom: 0.5rem;">All participants must enter their keys to unlock the results.</p>
+                    <p id="gate-progress" style="color: var(--accent-primary); font-weight: 700; margin-bottom: 2rem;"></p>
+                    
+                    <div class="key-input-area">
+                        <input type="text" id="keyInput" class="key-input" placeholder="Enter all keys separated by spaces (e.g. A3 K7 F2 ...)" autocomplete="off">
+                        <button class="btn-enterprise" style="margin-top: 1.5rem; max-width: 400px;" onclick="attemptUnlock()">🔓 UNLOCK RESULTS</button>
+                    </div>
+                    <p id="gate-error" style="color: var(--accent-secondary); font-weight: 700; margin-top: 1.5rem; display:none;"></p>
+                </div>
+            </div>
+
+            <!-- Actual Results (hidden until unlocked) -->
+            <div id="results-content" style="display:none;">
+                <div class="page-header" style="text-align: center;">
+                    <h2>EXECUTIVE SUMMARY 📋</h2>
+                    <p class="instr">Compiled & Shuffled — All identities hidden.</p>
+                </div>
+                <h3 class="section-title">🏆 WEIGHTED AWARD WINNERS</h3>
+                <div id="awardsContainer" class="report-grid"></div>
+                <h3 class="section-title" style="margin-top: 4rem;">📑 FULL RAW COMPILATION</h3>
+                <div id="rawCompilation"></div>
+            </div>
+        </section>
+    </div>
+
+    <script src="{% static 'core/js/main.js' %}"></script>
+</body>
+</html>
