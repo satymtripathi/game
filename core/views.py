@@ -5,6 +5,7 @@ from django.http import JsonResponse
 from .models import GameResponse, generate_key
 
 DEFAULT_PLAYERS = ["Farhan", "Shivam", "Tanay", "Priya", "Sahithya", "Sanjana", "Harshitha", "Sindhu", "Satyam T", "Satyam Jha"]
+TOTAL_SEATS = 8
 
 def index(request):
     return render(request, 'core/index.html')
@@ -13,7 +14,7 @@ def get_players(request):
     return JsonResponse(DEFAULT_PLAYERS, safe=False)
 
 def get_slot_status(request):
-    total = len(DEFAULT_PLAYERS)
+    total = TOTAL_SEATS
     slots = [chr(65 + i) for i in range(total)]
     completed = list(GameResponse.objects.filter(is_completed=True).values_list('slot_id', flat=True))
     occupied = list(GameResponse.objects.filter(is_completed=False).exclude(slot_id__in=completed).values_list('slot_id', flat=True))
@@ -75,10 +76,10 @@ def validate_keys(request):
             
             # Get all real keys from completed sessions
             real_keys = list(GameResponse.objects.filter(is_completed=True).values_list('unlock_key', flat=True))
-            total = len(DEFAULT_PLAYERS)
+            total = TOTAL_SEATS
             
-            if len(real_keys) < total:
-                return JsonResponse({"status": "LOCKED", "current": len(real_keys), "target": total})
+            if not real_keys:
+                return JsonResponse({"status": "LOCKED", "current": 0, "target": total, "message": "No seats have been locked yet."})
             
             # Parsing logic: can be spaces, commas, or just a long string of 2-char blocks
             # If user enters ABC1D2, we split into ['AB', 'C1', 'D2']
@@ -122,10 +123,10 @@ def validate_keys(request):
 def get_results(request):
     completed = list(GameResponse.objects.filter(is_completed=True))
     count = len(completed)
-    total = len(DEFAULT_PLAYERS)
+    total = TOTAL_SEATS
     
-    if count < total:
-        return JsonResponse({"status": "LOCKED", "current": count, "target": total})
+    if count == 0:
+        return JsonResponse({"status": "LOCKED", "current": 0, "target": total})
 
     random.shuffle(completed)
     questions = {
@@ -167,6 +168,6 @@ def reset_game(request):
     return JsonResponse({"status": "error"}, status=405)
 
 def get_live_stats(request):
-    total = len(DEFAULT_PLAYERS)
+    total = TOTAL_SEATS
     count = GameResponse.objects.filter(is_completed=True).count()
     return JsonResponse({"status": "LOCKED", "current": count, "target": total})

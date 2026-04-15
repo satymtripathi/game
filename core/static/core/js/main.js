@@ -63,7 +63,7 @@ function renderSlots(data) {
 function updateResultsBadge(current, total) {
     const badge = document.getElementById('nav-results-badge');
     if (!badge) return;
-    if (current >= total) {
+    if (current > 0) {
         badge.innerText = 'READY';
         badge.className = 'nav-badge unlocked';
     } else {
