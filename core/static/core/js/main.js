@@ -1,5 +1,5 @@
 let players = [];
-let totalSeats = 10;
+let totalSeats = 8;
 let selections = { q1: [], q2: [], q3: [], q4: [], q5: [] };
 let assignedTarget = "";
 let currentSeat = null;

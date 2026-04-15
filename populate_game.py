@@ -10,7 +10,7 @@ django.setup()
 from core.models import GameResponse, generate_key
 
 PLAYERS = ["Farhan", "Shivam", "Tanay", "Priya", "Sahithya", "Sanjana", "Harshitha", "Sindhu", "Satyam T", "Satyam Jha"]
-SLOTS = [chr(65+i) for i in range(len(PLAYERS))]
+SLOTS = [chr(65+i) for i in range(8)]
 
 GOOD_MSGS = [
     "Always brings positive energy to the team.",
